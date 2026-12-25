@@ -18,7 +18,7 @@ export class Sparks { constructor(scene, n = 700) { this.n = n; this.i = 0; this
 const LIFE = 8, X = new THREE.Vector3(), N = new THREE.Vector3(), O = new THREE.Vector3(), DQ = new THREE.Quaternion(), M4 = new THREE.Matrix4(), rnd = (a, b) => a+Math.random()*(b-a);
 export class Debris {
   constructor(scene, course, col, sparks, shards = 130) {
-    Object.assign(this, { course, col, sparks, t: LIFE, slow: false, splashes: 0 }); this.G = new THREE.Group(); this.G.visible = false; scene.add(this.G); this.bodies = [];
+    Object.assign(this, { course, col, sparks, t: LIFE, splashes: 0 }); this.G = new THREE.Group(); this.G.visible = false; scene.add(this.G); this.bodies = [];
     const body = (home, hq, mesh, r) => { const b = { home, hq, mesh, r, p: new THREE.Vector3(), v: new THREE.Vector3(), q: new THREE.Quaternion(), w: new THREE.Vector3(), s: 0, size: new THREE.Vector3(1, 1, 1), rest: false, wet: false }; this.bodies.push(b); return b; };
     const add = (geo, mat, pos, quat, r) => { const m = new THREE.Mesh(geo, mat); m.castShadow = true; this.G.add(m); body(pos.clone(), quat.clone(), m, r); };
     const src = droneModel(), blade = new THREE.MeshStandardMaterial({ color: 0xb9b4bd, roughness: .35 }); src.updateMatrixWorld(true);
@@ -33,13 +33,13 @@ export class Debris {
     this.sh = new THREE.InstancedMesh(new THREE.TetrahedronGeometry(1), new THREE.MeshStandardMaterial({ roughness: .45, metalness: .15, flatShading: true }), shards); this.sh.frustumCulled = false; this.sh.castShadow = true; this.first = this.bodies.length; const cols = [0x1b1c1f, 0xd43a6a, 0xe9e6e4, 0x1b1c1f].map(c => new THREE.Color(c)), stone = new THREE.Color(0x8d8a84);
     for (let i = 0; i < shards; i++) { const b = body(new THREE.Vector3(), new THREE.Quaternion(), null, .01); b.stone = i % 3 === 0; const z = b.stone ? rnd(.012, .034) : rnd(.01, .028); b.size.set(z*rnd(.6, 1.6), z*(b.stone ? rnd(.6, 1) : .22), z); this.sh.setColorAt(i, b.stone ? stone : cols[i % 4]); } this.sh.count = 0; scene.add(this.sh);
   }
-  reset() { this.t = LIFE; this.slow = false; this.G.visible = false; this.sh.count = 0; }
-  /** p, q: drone pose. v: velocity just after the impact. n: surface normal */
-  burst(p, q, v, n, s) {
-    this.t = 0; this.slow = true; this.splashes = 0; this.G.visible = true; this.sh.count = this.bodies.length-this.first; const carry = O.copy(v).clampLength(0, 34);
-    for (const b of this.bodies) { b.s = s; b.rest = b.wet = false; if (!b.mesh) { b.home.randomDirection().multiplyScalar(rnd(.02, .2)); b.home.y *= .4; b.hq.random(); }
+  reset() { this.t = LIFE; this.G.visible = false; this.sh.count = 0; }
+  /** p, q: drone pose. carry: momentum the wreck keeps. n: surface normal. clearY: height that passes the bridge it hit, or null */
+  burst(p, q, carry, n, s, clearY = null) {
+    this.t = 0; this.clearY = clearY; this.splashes = 0; this.G.visible = true; this.sh.count = this.bodies.length-this.first;
+    for (const b of this.bodies) { b.s = s; b.rest = b.wet = false; b.over = clearY !== null && !b.stone && Math.random() < .7; if (!b.mesh) { b.home.randomDirection().multiplyScalar(rnd(.02, .2)); b.home.y *= .4; b.hq.random(); }
       b.p.copy(b.home).applyQuaternion(q).add(p); b.q.copy(q).multiply(b.hq); if (b.stone) b.p.addScaledVector(n, -.2);
-      const k = b.mesh ? rnd(1.5, 4.5) : rnd(2, 8); X.subVectors(b.p, p).normalize(); b.v.copy(X).multiplyScalar(k); N.randomDirection(); b.v.addScaledVector(N, k*.45).addScaledVector(n, rnd(.5, b.stone ? 7 : 4)).addScaledVector(carry, rnd(.02, .24)); b.v.y += rnd(.3, 2.8); b.w.randomDirection().multiplyScalar(rnd(6, b.mesh ? 26 : 45)); }
+      const k = b.mesh ? rnd(1.5, 4.5) : rnd(2, 8); X.subVectors(b.p, p).normalize(); b.v.copy(X).multiplyScalar(k); N.randomDirection(); b.v.addScaledVector(N, k*.45).addScaledVector(n, rnd(.5, b.stone ? 7 : 5)).addScaledVector(carry, b.stone ? rnd(.05, .4) : b.mesh ? rnd(.86, 1.06) : rnd(.76, 1.08)); b.v.y += rnd(.5, 4.5); b.w.randomDirection().multiplyScalar(rnd(6, b.mesh ? 26 : 45)); }
     this.update(0);
   }
   update(dt) {
@@ -48,11 +48,13 @@ export class Debris {
     this.sh.instanceMatrix.needsUpdate = true;
   }
   move(b, dt) {
-    const { p, v, w } = b; if (b.wet) { v.multiplyScalar(Math.exp(-5*dt)); v.y -= 1.2*dt; w.multiplyScalar(Math.exp(-3*dt)); } else { v.y -= 9.8*dt; v.multiplyScalar(Math.exp(-(b.mesh ? .25 : .7)*dt)); }
+    const { p, v, w } = b; if (b.over) { p.addScaledVector(v, dt); p.y += (this.clearY+b.home.y*3-p.y)*(1-Math.exp(-28*dt)); b.over = this.t < .16; b.s = this.course.locate(p.x, p.z, b.s).s; return; } // spills over or under the bridge instead of stopping dead on it
+    if (b.wet) { v.multiplyScalar(Math.exp(-5*dt)); v.y -= 1.2*dt; w.multiplyScalar(Math.exp(-3*dt)); } else { v.y -= 9.8*dt; v.multiplyScalar(Math.exp(-(b.mesh ? .25 : .7)*dt)); }
     const sp = v.length(); let hit = sp > 1e-4 && this.col.sweep(p, X.copy(v).divideScalar(sp), sp*dt, b.r, N);
     const l = this.course.locate(p.x, p.z, b.s), f = this.course.at(l.s); b.s = l.s; if (this.col.channel(p, b.r, l, f, X)) { N.copy(X); hit = true; }
-    if (hit) { const vn = v.dot(N); if (vn < 0) { v.addScaledVector(N, -vn); v.multiplyScalar(.72).addScaledVector(N, -vn*.38); w.multiplyScalar(.6); if (vn < -2.5) { X.randomDirection(); w.addScaledVector(X, -vn*2); } } if (N.y > .6 && v.lengthSq() < .12) b.rest = true; }
-    if (!b.wet && p.y < f.level) { b.wet = true; if (this.splashes++ < 14) this.sparks.emit(p, 7, 1.1, [.8, .85, .88], 9, .4, { x: 0, y: 1.6, z: 0 }); v.multiplyScalar(.3); } if (b.wet && p.y < f.level-1) b.rest = true;
+    if (hit) { const vn = v.dot(N); if (vn < 0) { v.addScaledVector(N, -vn); v.multiplyScalar(sp > 15 ? .94 : .72).addScaledVector(N, -vn*.38); w.multiplyScalar(.6); if (vn < -2.5) { X.randomDirection(); w.addScaledVector(X, -vn*2); } } if (N.y > .6 && v.lengthSq() < .12) b.rest = true; }
+    if (!b.wet && p.y < f.level && v.x*v.x+v.z*v.z > 500) { p.y = f.level; v.y = Math.abs(v.y)*.45+1; v.x *= .86; v.z *= .86; if (this.splashes++ < 40) this.sparks.emit(p, 5, 1.4, [.8, .85, .88], 9, .4, { x: v.x*.5, y: 2.4, z: v.z*.5 }); } // skips like a stone
+    if (!b.wet && p.y < f.level) { b.wet = true; if (this.splashes++ < 40) this.sparks.emit(p, 7, 1.1, [.8, .85, .88], 9, .4, { x: 0, y: 1.6, z: 0 }); v.multiplyScalar(.3); } if (b.wet && p.y < f.level-1) b.rest = true;
     const a = w.length()*dt; if (a > 1e-5) b.q.premultiply(DQ.setFromAxisAngle(X.copy(w).normalize(), a));
   }
 }

@@ -34,8 +34,8 @@ export class Drone {
     for (let k = 0; k < N; k++) {
       p.addScaledVector(v, DT/N); const l = this.course.locate(p.x, p.z, this.s), f = this.course.at(l.s); this.s = l.s; this.d = l.d;
       let hit = this.col.channel(p, RADIUS, l, f, n); if (this.col.resolve(p, RADIUS, n2)) { hit ? n.add(n2).normalize() : n.copy(n2); hit = true; }
-      if (hit) { const vn = v.dot(n); if (vn < 0) { const im = -vn; v.addScaledVector(n, im*1.35 + 1.5); v.multiplyScalar(clamp(1 - im*.012 - .004, .3, 1));
-        if (im > 34 && !this.done) { this.crashes++; this.crashT = .95; this.emit('crash', { p: p.clone(), v: v.clone(), n: n.clone() }); v.set(0, 0, 0); return; }
+      if (hit) { const vn = v.dot(n); if (vn < 0) { const im = -vn, sp0 = v.length(); v.addScaledVector(n, im*1.35 + 1.5); v.multiplyScalar(clamp(1 - im*.012 - .004, .3, 1));
+        if (im > 34 && !this.done) { this.crashes++; this.crashT = .95; this.emit('crash', { p: p.clone(), n: n.clone(), sp: sp0 }); v.set(0, 0, 0); return; }
         // glance off: turn the nose along the wall instead of grinding into it
         const h = Math.atan2(v.x, v.z); let e = Math.atan2(Math.sin(h-this.yaw), Math.cos(h-this.yaw)); if (Math.abs(n.y) < .6) this.yaw += clamp(e, -.5, .5)*.6; if (im > 1.5) this.emit('hit', { im, p: p.clone(), n: n.clone() }); } }
       const wl = f.level + RADIUS + .05; if (p.y < wl) { p.y = wl; if (v.y < -4) this.emit('splash', { p: p.clone(), im: -v.y }); v.y = Math.abs(v.y)*.35 + 1.5; const k = 1 - .9*DT; v.x *= k; v.z *= k; this.skim = .1; }
