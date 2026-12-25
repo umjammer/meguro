@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Meguro River Drone Race</title><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌸</text></svg>"><link rel="stylesheet" href="/src/style.css"></head>
+<body><canvas id="c"></canvas>
+<div id="load"><div class="jp">目黒川</div><p id="ltext">Loading</p><i><b id="lbar"></b></i></div>
+<div id="hud" hidden>
+  <div class="tl"><div id="time">0:00.00</div><div id="pen"></div><div id="delta"></div></div>
+  <div class="tr"><canvas id="map" width="560" height="420"></canvas><div id="km"></div></div>
+  <div id="bridge"><small></small><strong></strong><em></em></div>
+  <div class="bl"><small>Boost</small><i><b id="boost"></b></i></div>
+  <div class="br"><span id="spd">0</span><small>km/h</small><div id="gates"></div></div>
+  <div id="mark"><span></span></div><div id="msg"></div><div id="warn"></div>
+</div>
+<div id="count"></div>
+<section id="title" class="screen" hidden><header><h1><span class="jp">目黒川</span>Meguro River<br>Drone Race</h1><p>7.3 km of cherry blossom and 60 bridges, from Ikejiri-Ohashi to Tokyo Bay.</p></header><nav id="nav-title"><button data-a="start">Start race</button><button data-a="settings">Settings</button><button data-a="controls">Controls</button></nav><footer><span id="best"></span><span id="pad"></span></footer></section>
+<section id="pause" class="screen panel" hidden><div><h2>Paused</h2><nav><button data-a="resume">Resume</button><button data-a="start">Restart race</button><button data-a="settings">Settings</button><button data-a="controls">Controls</button><button data-a="title">Quit to title</button></nav></div></section>
+<section id="settings" class="screen panel" hidden><div><h2>Settings</h2><div class="rows">
+  <label>Music volume<input type="range" min="0" max="100" step="5" data-s="music"><output></output></label>
+  <label>Effects volume<input type="range" min="0" max="100" step="5" data-s="sfx"><output></output></label>
+  <label>Mute all sound<input type="checkbox" data-s="mute"></label>
+  <label>River steering assist<input type="checkbox" data-s="assist"></label>
+  <label>Invert climb and dive<input type="checkbox" data-s="invert"></label>
+  <label>Show best-run ghost<input type="checkbox" data-s="ghost"></label>
+  <label>Motion blur<input type="checkbox" data-s="blur"></label>
+  <label>Graphics<select data-s="quality"><option value="2">High</option><option value="1">Medium</option><option value="0">Low</option></select></label>
+  </div><nav><button data-a="back">Done</button></nav></div></section>
+<section id="controls" class="screen panel" hidden><div><h2>Controls</h2><table><tr><th></th><th>DualShock 4</th><th>Keyboard</th></tr>
+  <tr><td>Throttle</td><td>R2</td><td>W</td></tr><tr><td>Brake</td><td>L2</td><td>S</td></tr><tr><td>Steer</td><td>Left stick ← →</td><td>A D or ← →</td></tr><tr><td>Climb and dive</td><td>Left stick ↑ ↓</td><td>↑ ↓</td></tr><tr><td>Sidestep</td><td>Right stick ← →</td><td>Q E</td></tr><tr><td>Boost</td><td>✕ or R1</td><td>Space</td></tr><tr><td>Camera</td><td>△</td><td>C</td></tr><tr><td>Back to checkpoint</td><td>○</td><td>Backspace</td></tr><tr><td>Restart</td><td>Share</td><td>T</td></tr><tr><td>Pause</td><td>Options</td><td>Esc</td></tr><tr><td>Music volume</td><td>D-pad ↑ ↓</td><td>− =</td></tr><tr><td>Mute</td><td></td><td>M</td></tr></table>
+  <p>Fly through every ring. A missed ring costs 2 seconds. Where a bridge has two rings, take the blue one underneath for a big boost refill, or the gold one above for a safer line and a small one.</p><nav><button data-a="back">Done</button></nav></div></section>
+<section id="result" class="screen panel" hidden><div><h2 id="rt"></h2><div id="rtime"></div><dl id="rl"></dl><nav><button data-a="start">Race again</button><button data-a="title">Quit to title</button></nav></div></section>
+<div id="credit">Buildings: Project PLATEAU, MLIT Japan (CC BY 4.0). Aerial photos and elevation: GSI Japan. Map: © OpenStreetMap contributors (ODbL). Sky and materials: Poly Haven (CC0).</div>
+<script type="module" src="/src/main.js"></script></body></html>
