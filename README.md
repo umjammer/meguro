@@ -1,5 +1,7 @@
 # Meguro River Drone Race
 
+<a href="https://youtu.be/qiarZtDiC1o?si=Vap3bZhM6N_d4YRy"><img alt="thumbnail" src="meguro-river-drone-race-thumbnail.jpg" width="320" /></a> ← click to open PV on  YouTube
+
 A time-attack drone race down the real Meguro River in Tokyo, from Ikejiri-Ohashi to the bay, in cherry blossom season.
 
 ## Run
