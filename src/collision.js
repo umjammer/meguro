@@ -20,7 +20,7 @@ export class Collision {
   /** channel walls, bank tops. l = course.locate(), f = course.at(l.s) */
   channel(p, r, l, f, out) {
     const bank = l.d > 0 ? f.bankR : f.bankL, sg = Math.sign(l.d) || 1, a = Math.abs(l.d);
-    if (l.s > this.course.riverLen + 2) return false;
+    if (this.course.open(l.s, 2)) return false;
     if (a > f.half - r && p.y < bank + r) {
       const side = a - (f.half - r), up = bank + r - p.y;
       if (side < up) { p.x += f.tz*sg*side; p.z -= f.tx*sg*side; out.set(f.tz*sg, 0, -f.tx*sg); } else { p.y += up; out.set(0, 1, 0); }

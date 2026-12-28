@@ -1,0 +1,6 @@
+// Silent look at the upstream finish: approach, impact and hang in the net. node tools/net.mjs outDir   (needs npm run dev)
+import { chromium } from 'playwright-core'; const out = process.argv[2], b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--mute-audio', '--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 1600, height: 900 } }), errs = []; p.on('console', m => m.type() === 'error' && errs.push(m.text().slice(0, 700))); p.on('pageerror', e => errs.push(e.message));
+await p.goto((process.env.URL ?? 'http://localhost:5199/') + '?mute&auto&reverse'); await p.waitForFunction(() => window.__g, null, { timeout: 55000 });
+await p.evaluate(() => { const g = __g; g.freeze(true); let n = 0; while (g.D.s < g.C.net.s-75 && n++ < 9000) g.tick(1/60); });
+let i = 0; for (const n of [0, 24, 14, 4, 6, 10, 20, 90]) { const q = await p.evaluate(n => { const g = __g; for (let k = 0; k < n; k++) g.tick(1/60); return { togo: +(g.C.net.s-g.D.s).toFixed(1), v: +g.D.speed.toFixed(1), x: g.D.caught?.x.toFixed(1), y: g.D.p.y.toFixed(1), state: g.state }; }, n); console.log(i, JSON.stringify(q)); if (out) await p.screenshot({ path: `${out}/net${i}.png` }); i++; }
+console.log(errs.join('\n') || 'no console errors'); await b.close(); process.exit(errs.length ? 1 : 0);
